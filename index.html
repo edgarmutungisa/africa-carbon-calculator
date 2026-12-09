@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Africa Farm Carbon Calculator</title>
+<meta name="claude:search" content="A carbon credit calculator for farms, woodlots and community forests anywhere in Africa. Enter tree types, numbers, ages and farm size to estimate carbon stored, yearly removals, likely credits and income, and which credit programmes the land may qualify for. Clean consulting-report look with a live growth chart beside the inputs.">
+<meta name="author" content="Mutungisa Edgar">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a consultant's field tool, calm and exact
+   IDEA a forestry inventory sheet that totals itself, with the verdict page beside it
+   PICTURE the farm's carbon growing over the crediting period, drawn large beside the inputs
+   COLOUR white ground, deep navy ink and header band, leaf green for trees, electric blue for the result
+   TYPE Source Serif 4 headings + Inter text
+   LAYOUT laptop: inputs left, sticky result right; phone: title, result, inputs, method */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#08141d);--ink:light-dark(#051c2c,#e6edf2);--mute:light-dark(#4a5d6b,#9fb1be);--line:light-dark(#d3dce3,#22384a);--panel:light-dark(#f3f6f8,#0e2030);--navy:#051c2c;--blue:light-dark(#2251ff,#6f8cff);--leaf:light-dark(#1d7a4c,#4cc38a);--leaf2:light-dark(#9fd3b6,#1f5c40);--warn:light-dark(#b4441f,#ff9a74)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
+h2{font-size:24px;margin-bottom:6px}
+h3{font-size:19px}
+p{margin:.4em 0}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--navy);color:#fff}
+header p{color:#c9d6df;max-width:68ch;font-size:17px}
+header .by{font-size:14px;color:#9fb3c2;margin-top:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.panel{border-top:2px solid var(--ink);padding:16px 0 22px}
+.panel+.panel{margin-top:10px}
+.hint{color:var(--mute);font-size:14px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:12px}
+label{display:block;font-size:14px;font-weight:500}
+input,select{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:9px 10px;width:100%;min-height:44px;margin-top:4px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:1px}
+button{font:500 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.trees{margin-top:12px;display:grid;gap:10px}
+.tree{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 44px;gap:8px;align-items:end;padding:12px;background:var(--panel);border-radius:6px}
+.tree .x{min-width:44px;padding:0;border-color:var(--line)}
+.tree .nm,.tree .ty{grid-column:span 2}
+.tree .chk{display:flex;gap:8px;align-items:center;grid-column:1/-1;font-weight:400}
+.tree .chk input{width:20px;min-height:20px;margin:0}
+.tree .est{grid-column:1/-1;font-size:14px;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.seg{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:58px;padding:0 10px;font-size:14px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.res{position:sticky;top:16px}
+.big{font:600 clamp(48px,7vw,76px)/1 "Source Serif 4",Georgia,serif;color:var(--blue);letter-spacing:-.03em;white-space:nowrap}
+.bigl{font-size:17px;margin-top:6px;max-width:40ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:14px;margin:18px 0;padding:14px 0;border-block:1px solid var(--line)}
+.figs b{display:block;font:600 24px/1.1 "Source Serif 4",Georgia,serif;white-space:nowrap}
+.figs span{font-size:13px;color:var(--mute)}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.path{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:12px 0;border-bottom:1px solid var(--line)}
+.tag{font-size:13px;font-weight:600;padding:3px 8px;border-radius:3px;white-space:nowrap;justify-self:start}
+.ok{background:color-mix(in srgb,var(--leaf) 16%,transparent);color:var(--leaf)}
+.mid{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+.no{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.path p{font-size:14px;color:var(--mute);margin:0}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:clamp(20px,3vw,40px)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+ol li{margin-bottom:8px}
+.sum{background:var(--panel);padding:14px 16px;border-radius:6px;font-size:14px;overflow-wrap:anywhere}
+footer.band{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+a{color:var(--blue)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}}
+@media(max-width:640px){.tree{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.tree .nm{grid-column:1/3}.tree .ty{grid-column:1/-1}.tree .x{grid-row:1;grid-column:3}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:no-preference){#gArea path{transition:d .35s ease}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <h1>Africa Farm Carbon Calculator</h1>
+    <p>See how much carbon the trees on your farm, woodlot or community forest hold, how much more they will take up each year, and which carbon credit programmes you may qualify for. It works for any country in Africa.</p>
+    <p class="by">Developed by Mutungisa Edgar, December 2026. Method version 1.0.</p>
+  </div>
+</header>
+
+<main class="band">
+ <div class="wrap grid">
+  <section aria-label="Inputs">
+   <p class="hint">The farm below is a worked example. Replace it with your own details; the results update as you type and are saved on this device.</p>
+
+   <div class="panel">
+    <h2>1. Your land</h2>
+    <div class="row">
+     <label>Country<select id="country"></select></label>
+     <label>Total farm or project area<input id="area" type="number" min="0" step="0.1" inputmode="decimal"></label>
+     <label>Unit<select id="unit"><option value="ha">hectares</option><option value="ac">acres</option></select></label>
+    </div>
+    <div class="row">
+     <label>Climate and vegetation zone<select id="zone"></select></label>
+     <label>Growing conditions<select id="cond"><option value="1.2">Good: deep soil, reliable rain</option><option value="1">Average</option><option value="0.7">Poor: thin soil, long dry season</option></select></label>
+    </div>
+    <p class="hint" id="zoneHint"></p>
+   </div>
+
+   <div class="panel">
+    <h2>2. Trees on the farm</h2>
+    <p class="hint">Group trees of a similar kind and age into one line. Girth is the distance round the trunk at chest height (1.3 m), measured with a tape; it makes the estimate far more accurate. Tick “new planting” for trees planted in the last two years or still to be planted.</p>
+    <div class="trees" id="trees"></div>
+    <div class="btns"><button id="addTree" type="button">Add a group of trees</button></div>
+    <div class="row">
+     <label>Planting area (ha)<input id="plArea" type="number" min="0" step="0.1" value="0.5"></label>
+     <label>Spacing between trees (m)<input id="plSpace" type="number" min="1" step="0.5" value="3"></label>
+     <label>Tree type<select id="plType"></select></label>
+    </div>
+    <div class="btns"><button id="addPlan" type="button">Add as a new planting</button><span class="hint" id="plCount"></span></div>
+   </div>
+
+   <div class="panel">
+    <h2>3. Forest or woodland you protect</h2>
+    <p class="hint">Natural forest or woodland that you or your community keep from being cut. Leave the area at 0 if there is none.</p>
+    <div class="row">
+     <label>Forest area (ha)<input id="fArea" type="number" min="0" step="0.1"></label>
+     <label>State of the forest<select id="fState"><option value="1">Mostly intact</option><option value="0.6">Partly degraded</option><option value="0.3">Heavily degraded</option></select></label>
+     <label>Expected loss without protection (% a year)<input id="fRisk" type="number" min="0" max="20" step="0.1"></label>
+    </div>
+    <p class="hint" id="fHint"></p>
+   </div>
+
+   <div class="panel">
+    <h2>4. Will it qualify?</h2>
+    <p class="hint">Carbon standards ask these questions before they issue a single credit.</p>
+    <div id="qs"></div>
+   </div>
+
+   <div class="panel">
+    <h2>5. Market assumptions</h2>
+    <div class="row">
+     <label>Credit price (US$ per tonne CO₂e)<input id="price" type="number" min="0" step="1"></label>
+     <label>Withheld by the standard (%)<input id="buffer" type="number" min="0" max="80" step="1"></label>
+     <label>Share paid to farmers (%)<input id="share" type="number" min="0" max="100" step="5"></label>
+     <label>Crediting period<select id="years"><option>20</option><option>30</option><option>40</option></select></label>
+    </div>
+    <p class="hint">Prices for nature-based credits move a lot. Tree-planting credits usually sell for more than forest protection credits. The withheld share covers the standard's risk buffer and uncertainty deductions.</p>
+    <div class="btns"><button id="reset" type="button">Reset to the example farm</button><button id="clear" type="button">Start blank</button></div>
+   </div>
+  </section>
+
+  <aside class="res" aria-live="polite">
+   <div class="big" id="bigN">0</div>
+   <p class="bigl" id="bigL">tonnes CO₂e a year likely to be creditable</p>
+   <div class="figs" id="figs"></div>
+   <h3 id="chartT">Carbon held by the trees over the crediting period</h3>
+   <div class="fig"><svg id="chart" role="img" aria-label="Carbon held by the trees each year"></svg></div>
+   <div class="legend"><span><i style="background:var(--leaf)"></i>New plantings</span><span><i style="background:var(--leaf2)"></i>Existing trees</span></div>
+   <h3 style="margin-top:22px">Programmes you may qualify for</h3>
+   <div id="paths"></div>
+   <p class="note" id="scale"></p>
+   <div class="btns"><button class="pri" id="copy" type="button">Copy summary</button><span class="hint" id="copied"></span></div>
+  </aside>
+ </div>
+</main>
+
+<section class="band" style="background:var(--panel)">
+ <div class="wrap">
+  <h2>How the numbers are worked out</h2>
+  <div class="cols">
+   <div>
+    <ol>
+     <li><b>Trunk size.</b> If you give a girth, diameter = girth ÷ π. If not, diameter is estimated from age with a growth curve for the tree type (table below), adjusted for growing conditions.</li>
+     <li><b>Above-ground biomass</b> per tree uses the pantropical equations of Chave et al. (2005): the moist-forest equation for wetter zones and the dry-forest equation for drier ones. If you enter a height, the Chave et al. (2014) equation is used instead: 0.0673 × (wood density × diameter² × height)<sup>0.976</sup>.</li>
+     <li><b>Roots</b> are added with Cairns et al. (1997): root biomass = exp(−1.0587 + 0.8836 × ln above-ground biomass), per hectare.</li>
+     <li><b>Carbon</b> is 47% of dry biomass (IPCC 2006 default for tropical trees). Carbon × 44/12 gives tonnes of CO₂ equivalent.</li>
+     <li><b>Credits</b> come from new carbon only: the average yearly gain of new plantings over the crediting period, plus emissions avoided by protecting forest that is under threat. The withheld share is then deducted.</li>
+    </ol>
+    <div class="sum" id="worked"></div>
+   </div>
+   <div>
+    <h3>Growth assumptions by tree type</h3>
+    <p class="hint">Indicative averages for planning. Measured girths always override them.</p>
+    <div class="scroll"><table id="tTable"><thead><tr><th>Tree type</th><th>Early growth (cm a year)</th><th>Mature diameter (cm)</th><th>Wood density (g/cm³)</th></tr></thead><tbody></tbody></table></div>
+    <h3 style="margin-top:22px">Forest carbon defaults</h3>
+    <p class="hint">Above-ground biomass of natural forest in Africa, IPCC 2006 Tier 1 (tonnes dry matter per hectare). Replace with local inventory data where you have it.</p>
+    <div class="scroll"><table id="zTable"><thead><tr><th>Zone</th><th>Biomass (t/ha)</th><th>CO₂e incl. roots (t/ha)</th></tr></thead><tbody></tbody></table></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap cols">
+  <div>
+   <h2>From estimate to payment</h2>
+   <ol>
+    <li><b>Join a group.</b> A single farm is too small to certify alone. Credits are issued to projects that pool hundreds or thousands of farms through a cooperative, NGO or project developer.</li>
+    <li><b>Check the standard.</b> Tree planting and agroforestry are certified under Verra (VM0047 methodology), Gold Standard, or Plan Vivo, which is designed for smallholders and communities. Forest protection falls under REDD+ rules, more and more at national or district level.</li>
+    <li><b>Record your trees.</b> Count and measure them, take GPS points of the plot, and keep proof of land rights and planting dates.</li>
+    <li><b>Expect verification.</b> An independent auditor checks the project, usually every few years. Payments follow verified growth, not promises.</li>
+    <li><b>Agree the money first.</b> Ask in writing what share of each credit sale reaches farmers, how often you are paid, and what happens if trees are lost.</li>
+   </ol>
+  </div>
+  <div>
+   <h2>Limits of this estimate</h2>
+   <p>This is a screening tool, not a certified measurement. Growth varies widely between sites and species, and real projects deduct for seedling deaths, leakage and the carbon the land held before planting. Soil carbon is left out. Treat the result as a guide for deciding whether a carbon project is worth pursuing, then confirm it with field measurements under an approved methodology.</p>
+   <h3 style="margin-top:18px">Sources</h3>
+   <p class="hint">Cairns, M.A. et al. (1997) Root biomass allocation in the world's upland forests. <i>Oecologia</i> 111: 1–11.<br>Chave, J. et al. (2005) Tree allometry and improved estimation of carbon stocks and balance in tropical forests. <i>Oecologia</i> 145: 87–99.<br>Chave, J. et al. (2014) Improved allometric models to estimate the aboveground biomass of tropical trees. <i>Global Change Biology</i> 20: 3177–3190.<br>IPCC (2006) <i>Guidelines for National Greenhouse Gas Inventories</i>, Vol. 4, Ch. 4 Forest Land.<br>Reyes, G. et al. (1992) <i>Wood densities of tropical tree species</i>. USDA Forest Service, Gen. Tech. Rep. SO-88.</p>
+  </div>
+ </div>
+</section>
+
+<footer class="band"><div class="wrap">Africa Farm Carbon Calculator, by Mutungisa Edgar. Estimates only; not financial or legal advice.</div></footer>
+
+<script>
+{
+const C='Algeria,Angola,Benin,Botswana,Burkina Faso,Burundi,Cabo Verde,Cameroon,Central African Republic,Chad,Comoros,Congo,Côte d\'Ivoire,DR Congo,Djibouti,Egypt,Equatorial Guinea,Eritrea,Eswatini,Ethiopia,Gabon,Gambia,Ghana,Guinea,Guinea-Bissau,Kenya,Lesotho,Liberia,Libya,Madagascar,Malawi,Mali,Mauritania,Mauritius,Morocco,Mozambique,Namibia,Niger,Nigeria,Rwanda,São Tomé and Príncipe,Senegal,Seychelles,Sierra Leone,Somalia,South Africa,South Sudan,Sudan,Tanzania,Togo,Tunisia,Uganda,Zambia,Zimbabwe'.split(',');
+const Z={
+ rain:{n:'Humid rainforest',h:'Over about 2,000 mm of rain a year and a short dry season, as in the Congo Basin, coastal West and Central Africa and eastern Madagascar.',eq:'moist',agb:310},
+ moist:{n:'Moist woodland and forest-savanna mosaic',h:'About 1,000 to 2,000 mm of rain with a clear dry season, as in much of Uganda, the Lake Victoria basin and the Guinea savanna.',eq:'moist',agb:260},
+ dry:{n:'Dry woodland and savanna (miombo, mopane)',h:'About 500 to 1,000 mm of rain and a long dry season, as across Zambia, Malawi, Mozambique, Zimbabwe and the Sudanian belt.',eq:'dry',agb:120},
+ shrub:{n:'Semi-arid shrubland and Sahel',h:'Under about 500 mm of rain, as in the Sahel, Karamoja, northern Kenya and the Kalahari margins.',eq:'dry',agb:70},
+ mont:{n:'Highlands and mountains',h:'Land above about 1,500 m, such as the Ethiopian highlands, Kigezi, Mt Elgon, Kilimanjaro and the Rwenzori. Highland forest biomass varies widely (IPCC range 40 to 190 t/ha); the upper value is used for intact forest.',eq:'moist',agb:190}
+};
+const T={
+ fast:{n:'Fast-growing timber (eucalyptus, pine, grevillea)',inc:2.5,dmax:45,rho:0.50},
+ med:{n:'Native and multipurpose (markhamia, cordia, croton, albizia)',inc:1.5,dmax:60,rho:0.58},
+ fruit:{n:'Fruit trees (mango, avocado, jackfruit, citrus)',inc:1.5,dmax:50,rho:0.55},
+ slow:{n:'Slow hardwoods (mahogany, mvule, African teak)',inc:0.8,dmax:90,rho:0.65},
+ shrubby:{n:'Dryland and fodder trees (acacia, faidherbia, calliandra)',inc:1.0,dmax:40,rho:0.70}
+};
+const QS=[
+ ['tenure','Do you or your community have secure rights to the land, through a title, customary ownership or a community agreement?'],
+ ['cleared','Was any of the land natural forest that was cleared in the last 10 years?'],
+ ['keep','Can the trees stay standing for at least 20 to 30 years?'],
+ ['group','Are you part of, or willing to join, a farmer group, cooperative or carbon project?'],
+ ['anyway','Would the trees have been planted anyway without carbon money, for example under a law or a fully funded scheme?'],
+ ['threat','Is the protected forest under real threat from charcoal, logging or clearing for farms?']
+];
+const EX={country:'Uganda',area:2,unit:'ha',zone:'moist',cond:'1',fArea:1.5,fState:'0.6',fRisk:1,price:15,buffer:20,share:60,years:'30',
+ trees:[{name:'Grevillea along boundaries',type:'fast',n:120,age:6,girth:'',h:'',nw:false},{name:'Mango',type:'fruit',n:25,age:12,girth:110,h:'',nw:false},{name:'Markhamia woodlot',type:'med',n:400,age:0,girth:'',h:'',nw:true},{name:'Mahogany in coffee',type:'slow',n:60,age:0,girth:'',h:'',nw:true}],
+ ans:{tenure:'yes',cleared:'no',keep:'yes',group:'unsure',anyway:'no',threat:'yes'}};
+const BLANK={country:'Kenya',area:1,unit:'ha',zone:'moist',cond:'1',fArea:0,fState:'1',fRisk:1,price:15,buffer:20,share:60,years:'30',trees:[{name:'',type:'med',n:0,age:0,girth:'',h:'',nw:true}],ans:{}};
+const KEY='afcc-v1',$=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.trees)S=clone(EX);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const fmt=(x,d=0)=>(!isFinite(x)?0:x).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const f1=x=>fmt(x,x<10?1:0);
+const CF=0.47,R=44/12;
+
+// Biomass per tree, kg dry matter
+function agbChave05(D,rho,eq){if(D<1)return 0;const L=Math.log(D),a=eq==='dry'?-0.667:-1.499,b=eq==='dry'?1.784:2.148;return rho*Math.exp(a+b*L+0.207*L**2-0.0281*L**3)}
+const agbChave14=(D,rho,H)=>D<1?0:0.0673*(rho*D*D*H)**0.976;
+const rootT=agbTha=>agbTha<=0?0:Math.exp(-1.0587+0.8836*Math.log(agbTha));
+const ha=()=>Math.max(0.01,(+S.area||0)*(S.unit==='ac'?0.4047:1));
+function diam(t,yr){const g=T[t.type],k=g.inc*(+S.cond)/g.dmax;let age=+t.age||0;if(+t.girth>0){const D0=Math.min(+t.girth/Math.PI,g.dmax*0.97);age=-Math.log(1-D0/g.dmax)/k}return g.dmax*(1-Math.exp(-k*(age+yr)))}
+function treeAGB(t,yr){const g=T[t.type],eq=Z[S.zone].eq,D=diam(t,yr);let a=agbChave05(D,g.rho,eq);if(+t.h>0&&yr===0)return agbChave14(D,g.rho,+t.h);if(+t.h>0){const D0=diam(t,0),f=agbChave14(D0,g.rho,+t.h)/Math.max(agbChave05(D0,g.rho,eq),1e-6);a*=f}return a}
+// stock in tCO2e for a set of trees in year yr, roots via stand AGB per ha
+function stock(yr){let ex=0,nw=0;for(const t of S.trees){const a=treeAGB(t,yr)*(+t.n||0)/1000;t.nw?nw+=a:ex+=a}const tot=ex+nw,rr=tot>0?rootT(tot/ha())/(tot/ha()):0,k=(1+rr)*CF*R;return{ex:ex*k,nw:nw*k}}
+function rr0(){let t=0;for(const x of S.trees)t+=treeAGB(x,0)*(+x.n||0)/1000;return t>0?rootT(t/ha())/(t/ha()):0}
+function forest(){const z=Z[S.zone],agb=z.agb*(+S.fState),per=(agb+rootT(agb))*CF*R,A=+S.fArea||0;return{per,stock:A*per,avoid:A*per*(+S.fRisk||0)/100}}
+
+function calc(){
+ const Y=+S.years,ser=[];for(let y=0;y<=Y;y++)ser.push(stock(y));
+ const now=ser[0],nxt=ser[1],F=forest(),A=S.ans;
+ const newAvg=(ser[Y].nw-now.nw)/Y,exAvg=(ser[Y].ex-now.ex)/Y;
+ const fCred=A.threat==='no'?0:F.avoid;
+ const blocked=A.cleared==='yes'||A.keep==='no'||A.anyway==='yes'||A.tenure==='no';
+ const arr=blocked?0:newAvg;
+ const gross=arr+(A.tenure==='no'?0:fCred),net=gross*(1-(+S.buffer||0)/100);
+ const inc=net*(+S.price||0)*(+S.share||0)/100;
+ return{ser,now,F,newAvg,exAvg,fCred,arr,gross,net,inc,Y,annual:(nxt.ex+nxt.nw)-(now.ex+now.nw)};
+}
+
+function paths(r){
+ const A=S.ans,out=[],nNew=S.trees.filter(t=>t.nw&&+t.n>0).length,nEx=S.trees.filter(t=>!t.nw&&+t.n>0).length;
+ let s,c,m;
+ if(!nNew&&!nEx){s='no';c='Not applicable';m='No trees entered yet.'}
+ else if(A.cleared==='yes'){s='no';c='Not eligible';m='Standards exclude land where natural forest was cleared in the last 10 years, so clearing cannot be rewarded by replanting.'}
+ else if(A.keep==='no'){s='no';c='Not eligible';m='Credits require the trees to stay for decades. Harvesting early cancels the credits.'}
+ else if(A.anyway==='yes'){s='no';c='Unlikely';m='Trees that would be planted anyway are not “additional”, so they do not earn credits.'}
+ else if(A.tenure==='no'){s='mid';c='Not yet';m='Secure land rights come first. A written community or family agreement is often enough.'}
+ else if(nNew){s='ok';c='Strong candidate';m='New plantings on land that was not recently forest are what these programmes reward. Typical routes: Plan Vivo, Verra VM0047 or Gold Standard.'}
+ else{s='mid';c='Limited';m='Only existing trees were entered. Most programmes credit new planting; a few count extra growth of existing farm trees. Adding new trees opens the main route.'}
+ out.push(['Tree planting and agroforestry',s,c,m]);
+ if(!(+S.fArea>0)){s='no';c='Not applicable';m='No protected forest entered.'}
+ else if(A.threat==='no'){s='no';c='Unlikely';m='Protection credits pay for avoiding loss that would otherwise happen. Without a credible threat there is nothing to credit.'}
+ else if(A.tenure==='no'){s='mid';c='Not yet';m='Rights over the forest must be clear before any REDD+ benefits can flow.'}
+ else{s='mid';c='Possible at landscape scale';m='REDD+ works over large areas, often whole districts or countries. Small forests usually take part through a community or national programme rather than alone.'}
+ out.push(['Forest protection (REDD+)',s,c,m]);
+ if(A.group==='yes'){s='ok';c='Ready';m='Belonging to a group is how smallholders reach the market. Ask the group which standard it uses and what share farmers receive.'}
+ else{s='mid';c='Next step';m='Look for a cooperative, NGO or project developer running a smallholder carbon programme in your area before investing in certification.'}
+ out.push(['Smallholder group programmes',s,c,m]);
+ return out;
+}
+
+function draw(){
+ const s=$('chart'),W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;
+ const r=last,Y=r.Y,ser=r.ser,mx=Math.max(1,...ser.map(p=>p.ex+p.nw));
+ const st=Math.pow(10,Math.floor(Math.log10(mx))),step=[.1,.2,.25,.5,1,2,2.5,5,10].map(m=>m*st).find(v=>mx/v<=6)||st*10,top=Math.ceil(mx/step)*step;
+ const L=W<520?44:56,Rt=W<520?16:24,Tp=18,B=30,x=y=>L+(W-L-Rt)*y/Y,yv=v=>Tp+(H-Tp-B)*(1-v/top);
+ const pathA=(f0,f1)=>{let d='M'+x(0)+','+yv(f1(ser[0]));ser.forEach((p,i)=>d+='L'+x(i)+','+yv(f1(p)));for(let i=Y;i>=0;i--)d+='L'+x(i)+','+yv(f0(ser[i]));return d+'Z'};
+ let g='';for(let v=0;v<=top+1e-9;v+=step)g+=`<line x1="${L}" x2="${W-Rt}" y1="${yv(v)}" y2="${yv(v)}" stroke="var(--line)"/><text x="${L-8}" y="${yv(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+ const tk=W<520?10:5;for(let y=0;y<=Y;y+=tk)g+=`<text x="${x(y)}" y="${H-8}" text-anchor="middle">${y===0?'Now':'Yr '+y}</text>`;
+ const e=ser[Y],tot=e.ex+e.nw;
+ g+=`<g id="gArea"><path d="${pathA(p=>0,p=>p.ex)}" fill="var(--leaf2)"/><path d="${pathA(p=>p.ex,p=>p.ex+p.nw)}" fill="var(--leaf)"/></g>`;
+ g+=`<text x="${W-Rt}" y="${Math.max(14,yv(tot)-8)}" text-anchor="end" style="fill:var(--ink);font-weight:600">${fmt(tot)} t CO₂e in year ${Y}</text>`;
+ s.innerHTML=g;
+}
+let last;
+
+function render(){
+ const r=calc();last=r;
+ $('bigN').textContent=f1(r.net);
+ $('bigL').textContent='tonnes CO₂e a year likely to be creditable, after the '+(+S.buffer||0)+'% withheld by the standard';
+ const items=[[fmt(r.now.ex+r.now.nw)+' t','CO₂e held by your trees today'],[f1(r.annual)+' t','extra CO₂e the trees take up this year'],['US$ '+fmt(r.inc),'possible yearly income to farmers'],[fmt(r.net*r.Y)+' t','credits over '+r.Y+' years']];
+ if(+S.fArea>0)items.push([fmt(r.F.stock)+' t','CO₂e held in the protected forest']);
+ if(r.exAvg>0)items.push([f1(r.exAvg*(1-(+S.buffer||0)/100))+' t','a year more if existing trees are accepted']);
+ $('figs').innerHTML=items.map(i=>`<div><b>${esc(i[0])}</b><span>${esc(i[1])}</span></div>`).join('');
+ $('chartT').textContent='Carbon held by the trees over '+r.Y+' years';
+ $('paths').innerHTML=paths(r).map(p=>`<div class="path"><span class="tag ${p[1]}">${esc(p[2])}</span><div><b>${esc(p[0])}</b></div><p>${esc(p[3])}</p></div>`).join('');
+ const farms=r.net>0?Math.ceil(10000/r.net):0;
+ $('scale').textContent=farms?`For scale: about ${fmt(farms)} farms like this one would together produce 10,000 credits a year, a common size for a viable smallholder project.`:'';
+ S.trees.forEach((t,i)=>{const el=$('est'+i);if(!el)return;const D=diam(t,0),a=treeAGB(t,0);el.textContent=!(+t.n>0)?'':D<1?'Just planted: growth is projected from now on.':`About ${fmt(D,1)} cm diameter and ${fmt(a)} kg of above-ground biomass per tree today.`});
+ const f=S.trees.find(t=>+t.n>0&&treeAGB(t,0)>0);
+ if(f){const D=diam(f,0),a=treeAGB(f,0),g=T[f.type];$('worked').innerHTML=`<b>Worked example, ${esc(f.name||'first group')}:</b> diameter ${fmt(D,1)} cm, wood density ${g.rho} → ${fmt(a)} kg above-ground per tree. ${fmt(+f.n)} trees → ${fmt(a*f.n/1000,2)} t, plus roots (${fmt(rr0()*100)}% of that, from Cairns),  × 0.47 × 44/12 → about ${fmt(a*f.n/1000*(1+rr0())*CF*R,1)} t CO₂e.`}
+ else $('worked').textContent='Add a group of trees to see the step-by-step sum.';
+ const F=r.F;$('fHint').textContent=+S.fArea>0?`Default for this zone: ${fmt(F.per)} t CO₂e per hectare including roots. At ${S.fRisk}% loss a year, protection avoids about ${f1(F.avoid)} t CO₂e a year.`:'';
+ $('zoneHint').textContent=Z[S.zone].h;
+ const p=+$('plArea').value,sp=+$('plSpace').value;$('plCount').textContent=p>0&&sp>0?`≈ ${fmt(p*10000/(sp*sp))} trees`:'';
+ draw();save();
+}
+
+function treeRows(){
+ const opts=v=>Object.entries(T).map(([k,g])=>`<option value="${k}"${k===v?' selected':''}>${esc(g.n)}</option>`).join('');
+ $('trees').innerHTML=S.trees.map((t,i)=>`<div class="tree" data-i="${i}">
+  <label class="nm">Name<input data-k="name" value="${esc(t.name)}" placeholder="e.g. Grevillea"></label>
+  <label class="ty">Tree type<select data-k="type">${opts(t.type)}</select></label>
+  <button class="x" type="button" data-del="${i}" aria-label="Remove this group">✕</button>
+  <label>Number<input data-k="n" type="number" min="0" inputmode="numeric" value="${esc(t.n)}"></label>
+  <label>Age (yrs)<input data-k="age" type="number" min="0" step="0.5" value="${esc(t.age)}"></label>
+  <label>Girth (cm)<input data-k="girth" type="number" min="0" placeholder="optional" value="${esc(t.girth)}"></label>
+  <label>Height (m)<input data-k="h" type="number" min="0" placeholder="optional" value="${esc(t.h)}"></label>
+  <label class="chk"><input type="checkbox" data-k="nw"${t.nw?' checked':''}>New planting (last two years or planned)</label>
+  <p class="est" id="est${i}"></p></div>`).join('');
+}
+function qRows(){$('qs').innerHTML=QS.map(([k,q])=>`<div class="q"><span>${esc(q)}</span><div class="seg" role="group" aria-label="${esc(q)}">${['yes','no','unsure'].map(v=>`<button type="button" data-q="${k}" data-v="${v}" aria-pressed="${S.ans[k]===v}">${v==='unsure'?'Not sure':v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div></div>`).join('')}
+const F=['country','area','unit','zone','cond','fArea','fState','fRisk','price','buffer','share','years'];
+function fill(){F.forEach(k=>$(k).value=S[k]);treeRows();qRows();render()}
+
+$('country').innerHTML=C.map(c=>`<option>${esc(c)}</option>`).join('');
+$('zone').innerHTML=Object.entries(Z).map(([k,z])=>`<option value="${k}">${esc(z.n)}</option>`).join('');
+$('plType').innerHTML=Object.entries(T).map(([k,g])=>`<option value="${k}">${esc(g.n)}</option>`).join('');
+document.querySelector('#tTable tbody').innerHTML=Object.values(T).map(g=>`<tr><td>${esc(g.n)}</td><td class="n">${g.inc}</td><td class="n">${g.dmax}</td><td class="n">${g.rho.toFixed(2)}</td></tr>`).join('');
+document.querySelector('#zTable tbody').innerHTML=Object.values(Z).map(z=>`<tr><td>${esc(z.n)}</td><td class="n">${z.agb}</td><td class="n">${fmt((z.agb+rootT(z.agb))*CF*R)}</td></tr>`).join('');
+
+F.forEach(k=>$(k).addEventListener('input',()=>{S[k]=$(k).value;render()}));
+$('plArea').addEventListener('input',render);$('plSpace').addEventListener('input',render);
+$('trees').addEventListener('input',e=>{const row=e.target.closest('.tree'),k=e.target.dataset.k;if(!row||!k)return;const t=S.trees[+row.dataset.i];t[k]=e.target.type==='checkbox'?e.target.checked:e.target.value;render()});
+$('trees').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(!d)return;S.trees.splice(+d.dataset.del,1);if(!S.trees.length)S.trees.push(clone(BLANK.trees[0]));treeRows();render()});
+$('addTree').addEventListener('click',()=>{S.trees.push({name:'',type:'med',n:0,age:0,girth:'',h:'',nw:false});treeRows();render();$('trees').lastElementChild.querySelector('input').focus()});
+$('addPlan').addEventListener('click',()=>{const p=+$('plArea').value,sp=+$('plSpace').value;if(!(p>0&&sp>0))return;const ty=$('plType').value;S.trees.push({name:'New planting, '+p+' ha',type:ty,n:Math.round(p*10000/(sp*sp)),age:0,girth:'',h:'',nw:true});treeRows();render()});
+$('qs').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;S.ans[b.dataset.q]=b.dataset.v;qRows();render()});
+$('reset').addEventListener('click',()=>{S=clone(EX);fill()});
+$('clear').addEventListener('click',()=>{S=clone(BLANK);fill()});
+$('copy').addEventListener('click',async()=>{const r=last,lines=[`Africa Farm Carbon Calculator (Mutungisa Edgar), estimate for ${S.country}`,`Farm area: ${S.area} ${S.unit==='ac'?'acres':'ha'}, zone: ${Z[S.zone].n}`,`CO2e held by trees today: ${fmt(r.now.ex+r.now.nw)} t`,`Likely creditable: ${f1(r.net)} t CO2e a year after ${S.buffer}% withheld`,`Possible yearly income to farmers at US$${S.price}/t and ${S.share}% share: US$ ${fmt(r.inc)}`,...paths(r).map(p=>`${p[0]}: ${p[2]}`),'Screening estimate only; confirm with field measurement under an approved methodology.'];try{await navigator.clipboard.writeText(lines.join('\n'));$('copied').textContent='Copied'}catch(e){$('copied').textContent='Copy blocked by the browser'}});
+
+const ro=new ResizeObserver(draw);ro.observe($('chart'));
+fill();
+}
+</script>
+</body>
+</html>
