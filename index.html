@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Africa Farm Carbon Calculator</title>
+<title>MitiCarbon: Africa Farm Carbon Calculator</title>
 <meta name="claude:search" content="A carbon credit calculator for farms, woodlots, natural regrowth and community forests anywhere in Africa, built on IPCC default values. Identify a tree from a leaf photo or a field guide of African species, enter numbers, ages, girths and areas, and see carbon stored, credits a year with a range, farmer income, group project scale and which credit programmes the land may qualify for. Consulting-report styling with a live stacked chart beside the inputs.">
 <meta name="author" content="Mutungisa Edgar">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -114,7 +114,8 @@ a{color:var(--blue)}
 <body>
 <header class="band">
   <div class="wrap">
-    <h1>Africa Farm Carbon Calculator</h1>
+    <h1>MitiCarbon</h1>
+    <p class="sub" style="font-size:1.15em;margin:-.2em 0 .6em;opacity:.9">The Africa farm carbon calculator. <em>Miti</em> is Swahili for trees.</p>
     <p>Estimate the carbon held by trees on farms, woodlots, regrowing land and community forests anywhere in Africa, the credits that carbon could earn each year, and which programmes the land may qualify for. Every default comes from the IPCC Guidelines and is shown with its source and uncertainty.</p>
     <p class="by">Developed by Mutungisa Edgar, December 2026. Method version 2.0.</p>
   </div>
@@ -293,7 +294,7 @@ a{color:var(--blue)}
  </div>
 </section>
 
-<footer class="band"><div class="wrap">Africa Farm Carbon Calculator, by Mutungisa Edgar. Screening estimates only; not financial or legal advice.</div></footer>
+<footer class="band"><div class="wrap">MitiCarbon, the Africa farm carbon calculator, by Mutungisa Edgar. Screening estimates only; not financial or legal advice.</div></footer>
 
 <script>
 {
@@ -578,7 +579,7 @@ $('reset').addEventListener('click',()=>{S=clone(EX);fill()});
 $('clear').addEventListener('click',()=>{S=clone(BLANK);fill()});
 
 // Reports
-function report(){const r=last,c=r.c,b=r.V,lines=[`AFRICA FARM CARBON CALCULATOR, method v2.0, by Mutungisa Edgar`,`Report date: ${new Date().toLocaleDateString()}`,`Location: ${S.country}; ${Z[S.zone].n}; IPCC ${S.ed==='19'?'2019 Refinement':'2006'} defaults`,`Farm area: ${S.area} ${uName()}; crediting period ${r.T} years; ${S.buffer}% withheld by the standard`,'',`CREDITS A YEAR: ${f1(r.net)} t CO2e (range ${f1(r.lo)} to ${f1(r.hi)})`,`CO2e held today: ${fmt(r.held)} t`,`CO2e taken up this year: ${f1(r.upNow)} t`,`Possible yearly income to farmers at US$${S.price}/t and ${S.share}% share: US$ ${fmt(r.inc)}`];
+function report(){const r=last,c=r.c,b=r.V,lines=[`MITICARBON: AFRICA FARM CARBON CALCULATOR, method v2.0, by Mutungisa Edgar`,`Report date: ${new Date().toLocaleDateString()}`,`Location: ${S.country}; ${Z[S.zone].n}; IPCC ${S.ed==='19'?'2019 Refinement':'2006'} defaults`,`Farm area: ${S.area} ${uName()}; crediting period ${r.T} years; ${S.buffer}% withheld by the standard`,'',`CREDITS A YEAR: ${f1(r.net)} t CO2e (range ${f1(r.lo)} to ${f1(r.hi)})`,`CO2e held today: ${fmt(r.held)} t`,`CO2e taken up this year: ${f1(r.upNow)} t`,`Possible yearly income to farmers at US$${S.price}/t and ${S.share}% share: US$ ${fmt(r.inc)}`];
  if(c.exist>.05)lines.push(`Extra if existing trees are accepted: ${f1(c.exist)} t a year`);
  lines.push(`Group of ${S.farms} farms like this: ${fmt(r.net*S.farms)} credits a year`,'','INPUTS');
  S.trees.forEach(t=>SPM[t.sp]&&+t.n>0&&lines.push(`- ${t.n} ${SPM[t.sp].n}${t.lbl?' ('+t.lbl+')':''}, age ${t.age}${+t.girth>0?', girth '+t.girth+' cm':''}${+t.h>0?', height '+t.h+' m':''}${t.nw?', new planting':''}`));

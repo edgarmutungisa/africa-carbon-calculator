@@ -1,4 +1,8 @@
-# Africa Farm Carbon Calculator
+# MitiCarbon
+
+**The Africa farm carbon calculator.** *Miti* is Swahili for trees.
+
+**Live tool:** https://edgarmutungisa.github.io/africa-carbon-calculator/
 
 **Author:** Mutungisa Edgar
 **Version:** 2.0 (December 2026)
